@@ -1,31 +1,36 @@
 # YT-Downloader
 
-A simple script to download audio from youtube videos.
+A simple YouTube audio downloader that creates high-quality M4A files with embedded metadata and album art, perfect for music apps like Spotify.
+
+## What it does
+
+- Downloads high-quality audio from YouTube videos
+- Embeds metadata (artist, title, album art) directly into the audio file
+- Saves files with clean filenames: `Artist - Title.m4a`
+- Automatically saves to your `~/Music` directory
+- Works with any YouTube URL
+
+## Installation
+
+```bash
+# Install dependencies
+poetry install
+
+# Install ffmpeg for metadata embedding
+brew install ffmpeg
+```
 
 ## Usage
 
 ```bash
-# Call the main function with the url of the video from the root of this repo
+# Download any YouTube video as high-quality audio
+poetry run download <youtube_url>
 
+# Example
+poetry run download https://www.youtube.com/watch?v=dQw4w9WgXcQ
 
+# Custom output directory
+poetry run download <youtube_url> -o /path/to/output
 ```
 
-## Requirements
-
-### Non Functional
-
-- Stupid, Simple, Code
-- Uses playright to download the audio
-- Uses poetry for dependency management
-
-### Functional
-
-#### Core 1 - Download Audio
-
-- Takes a url of a youtube video
-- Downloads the audio
-- Saves the audio to the current directory
-
-#### Stretch 1 - Chose Format
-
-- After scraping the page, the script should be able to choose the format of the audio to download based on the available formats. Should prompt the user to choose the format from the formats it finds.
+That's it! Your music will be saved with full metadata and album art embedded, ready for any music player.

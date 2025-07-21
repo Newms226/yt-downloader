@@ -1,0 +1,18 @@
+[tool.poetry]
+name = "yt-downloader"
+version = "0.1.0"
+description = "A simple script to download high quality audio from YouTube videos"
+authors = ["Michael Newman"]
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "^3.13"
+yt-dlp = "^2025.6.30"
+ffmpeg-python = "^0.2.0"
+
+[tool.poetry.scripts]
+download = "yt_downloader.main:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
