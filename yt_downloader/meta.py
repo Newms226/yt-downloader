@@ -67,10 +67,37 @@ def interactive_edit(filepath: str) -> None:
         print("\nNo changes made.")
 
 
+def print_metadata(filepath: str) -> None:
+    """Print current metadata fields to stdout."""
+    metadata = read_metadata(filepath)
+    print(f"\nMetadata for: {Path(filepath).name}\n")
+    for field, value in metadata.items():
+        print(f"  {field}: {value if value else '(empty)'}")
+    print()
+
+
+def batch_edit(filepath: str, updates: dict[str, str]) -> None:
+    """Merge provided fields into existing metadata and save."""
+    current = read_metadata(filepath)
+    current.update(updates)
+    write_metadata(filepath, current)
+
+    print(f"\nUpdated metadata for: {Path(filepath).name}\n")
+    for field, value in updates.items():
+        print(f"  {field}: {value}")
+    print()
+
+
 def main():
     """CLI entry point for standalone metadata editing."""
     parser = argparse.ArgumentParser(description="Edit metadata of M4A audio files")
     parser.add_argument("file", help="Path to an M4A file")
+    parser.add_argument("--show", action="store_true", help="Print current metadata and exit")
+    parser.add_argument("--title", help="Set title")
+    parser.add_argument("--artist", help="Set artist")
+    parser.add_argument("--album", help="Set album")
+    parser.add_argument("--year", help="Set year")
+    parser.add_argument("--genre", help="Set genre")
     args = parser.parse_args()
 
     filepath = Path(args.file).expanduser().resolve()
@@ -81,7 +108,23 @@ def main():
         print(f"Error: Not an M4A file: {filepath}", file=sys.stderr)
         sys.exit(1)
 
-    interactive_edit(str(filepath))
+    filepath_str = str(filepath)
+
+    if args.show:
+        print_metadata(filepath_str)
+        return
+
+    updates = {}
+    for field in METADATA_FIELDS:
+        value = getattr(args, field, None)
+        if value is not None:
+            updates[field] = value
+
+    if updates:
+        batch_edit(filepath_str, updates)
+        return
+
+    interactive_edit(filepath_str)
 
 
 if __name__ == "__main__":

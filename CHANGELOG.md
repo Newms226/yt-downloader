@@ -1,6 +1,8 @@
 # Changelog
 
 ## 2026-02-25
+- Added non-interactive metadata editing via CLI flags (`--title`, `--artist`, `--album`, `--year`, `--genre`)
+- Added `--show` flag to print current metadata without entering interactive mode
 - Added interactive metadata editor (`meta` CLI) for M4A files — edit title, artist, album, year, and genre
 - Added post-download metadata editing prompt in `download` CLI (default: yes)
 - Added `-y` / `--no-confirm` flag to skip the metadata prompt
