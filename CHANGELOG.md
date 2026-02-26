@@ -1,0 +1,22 @@
+# Changelog
+
+## 2026-02-25
+- Added interactive metadata editor (`meta` CLI) for M4A files — edit title, artist, album, year, and genre
+- Added post-download metadata editing prompt in `download` CLI (default: yes)
+- Added `-y` / `--no-confirm` flag to skip the metadata prompt
+- Added `mutagen` dependency for reading/writing M4A tags
+- `download_audio()` now uses `extract_info()` instead of `download()` to capture the output filepath
+
+## 2026-01-04
+- Added client fallback chain for YouTube 403/SABR errors (web → android → ios)
+- Added automatic retry with escalating hardening (user-agent spoofing, forced IPv4)
+- Added `--client-type` flag to force a specific YouTube client
+- Added `--force-ipv4`, `--user-agent`, `--cookies-from-browser`, `--max-attempts` flags
+- Expanded README with troubleshooting guide
+
+## 2025-07-22
+- Initial working CLI: `poetry run download <url>`
+- Downloads best audio from YouTube, converts to M4A via ffmpeg
+- Embeds metadata and thumbnail via post-processing pipeline
+- Output saved as `Artist - Title.m4a` in `~/Music`
+- Poetry project setup with `yt-dlp` and `ffmpeg-python` dependencies

@@ -7,11 +7,13 @@ readme = "README.md"
 
 [tool.poetry.dependencies]
 python = "^3.13"
-yt-dlp = "^2025.6.30"
+yt-dlp = "^2026.2.21"
 ffmpeg-python = "^0.2.0"
+mutagen = "^1.47.0"
 
 [tool.poetry.scripts]
 download = "yt_downloader.main:main"
+meta = "yt_downloader.meta:main"
 
 [build-system]
 requires = ["poetry-core"]

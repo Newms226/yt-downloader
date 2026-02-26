@@ -8,7 +8,7 @@ import argparse
 from pathlib import Path
 import yt_dlp
 import os
-from typing import Dict, Any, Optional, Tuple
+from typing import Dict, Any, Optional
 
 
 def build_ydl_opts(
@@ -75,6 +75,10 @@ def build_ydl_opts(
     if http_headers:
         ydl_opts["http_headers"] = http_headers
 
+    # Enable remote JS challenge solver (needed for YouTube n-parameter decryption)
+    ydl_opts["allow_unplayable_formats"] = False
+    ydl_opts["remote_components"] = {"ejs:github": True}
+
     if cookies_from_browser:
         # Pass-through browser cookies if requested (e.g., "safari", "chrome", etc.)
         ydl_opts["cookiesfrombrowser"] = (cookies_from_browser,)
@@ -94,10 +98,10 @@ def download_audio(
     cookies_from_browser: Optional[str] = None,
     client_type: Optional[str] = None,
     max_attempts: int = 3,
-) -> None:
+) -> Optional[str]:
     """
     Download a YouTube video as high quality audio.
-    
+
     Args:
         url: YouTube video URL
         output_dir: Directory to save the audio (default: ~/Music)
@@ -106,6 +110,9 @@ def download_audio(
         cookies_from_browser: Name of a local browser to import cookies from
         client_type: YouTube client type ('web', 'android', 'ios', 'tv', or None for default)
         max_attempts: Number of attempts with escalating hardening before failing
+
+    Returns:
+        Path to the downloaded file, or None on failure.
     """
     if output_dir is None:
         output_dir = os.path.expanduser("~/Music")
@@ -131,9 +138,10 @@ def download_audio(
         print(f"Downloading audio from: {url} (attempt {attempt}/{max_attempts}{client_str})")
         try:
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                ydl.download([url])
+                info = ydl.extract_info(url, download=True)
             print("Download completed successfully!")
-            return
+            filepath = info["requested_downloads"][0]["filepath"]
+            return filepath
         except Exception as e:
             error_text = str(e)
             print(f"Error downloading audio: {error_text}")
@@ -183,7 +191,7 @@ def download_audio(
                     continue
 
             # No more retries or not a 403-type error
-            sys.exit(1)
+            return None
 
 
 def main():
@@ -194,6 +202,11 @@ def main():
         "-o", "--output",
         default=None,
         help="Output directory (default: ~/Music)"
+    )
+    parser.add_argument(
+        "-y", "--no-confirm",
+        action="store_true",
+        help="Skip the post-download metadata editing prompt"
     )
     parser.add_argument(
         "--cookies-from-browser",
@@ -236,7 +249,7 @@ def main():
     if not output_path.exists():
         output_path.mkdir(parents=True, exist_ok=True)
 
-    download_audio(
+    filepath = download_audio(
         url=args.url,
         output_dir=output_dir,
         user_agent=args.user_agent,
@@ -245,6 +258,19 @@ def main():
         client_type=args.client_type,
         max_attempts=args.max_attempts,
     )
+
+    if filepath is None:
+        sys.exit(1)
+
+    # Offer interactive metadata editing after download
+    if not args.no_confirm and sys.stdin.isatty():
+        try:
+            answer = input("\nEdit metadata? [Y/n] ").strip().lower()
+        except (EOFError, KeyboardInterrupt):
+            answer = "n"
+        if answer in ("", "y", "yes"):
+            from yt_downloader.meta import interactive_edit
+            interactive_edit(filepath)
 
 
 if __name__ == "__main__":
