@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-02-26
+- Updated yt-download skill to use `--cookies-from-browser safari` by default (YouTube now requires auth cookies)
+- Added live set / DJ set title rules to skill: title should be venue/event + year, never the artist name
+- Added bot detection error handling to skill
+
 ## 2026-02-25
 - Added non-interactive metadata editing via CLI flags (`--title`, `--artist`, `--album`, `--year`, `--genre`)
 - Added `--show` flag to print current metadata without entering interactive mode
