@@ -1,8 +1,9 @@
 [tool.poetry]
 name = "yt-downloader"
-version = "0.1.0"
-description = "A simple script to download high quality audio from YouTube videos"
+version = "1.0.0"
+description = "Claude-driven YouTube audio downloader for live music sets"
 authors = ["Michael Newman"]
+license = "MIT"
 readme = "README.md"
 
 [tool.poetry.dependencies]

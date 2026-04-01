@@ -1,6 +1,6 @@
 # YT-Downloader
 
-YouTube audio downloader CLI that saves high-quality M4A files with embedded metadata.
+Claude-driven YouTube audio downloader for live music sets. Downloads high-quality M4A files with embedded metadata.
 
 ## Commands
 

@@ -10,14 +10,14 @@ description: >
 
 # YT-Download Skill
 
-All commands run from the project root: `/Users/michaelnewman/dev/yt-download`
+All commands run from the project root.
 
 ## Downloading Audio
 
 ### Step 1: Start the download in background
 
 ```bash
-cd /Users/michaelnewman/dev/yt-download && poetry run download --cookies-from-browser safari "<url>" -y 2>&1
+poetry run download --cookies-from-browser safari "<url>" -y 2>&1
 ```
 
 Use `--cookies-from-browser safari` — YouTube requires authentication cookies or all client types fail with "Sign in to confirm you're not a bot".
@@ -33,7 +33,7 @@ Check on the background task with `TaskOutput` using `block: false` to peek at p
 Parse the output with the bundled progress parser:
 
 ```bash
-python3 /Users/michaelnewman/dev/yt-download/.claude/skills/yt-download/scripts/parse_progress.py "<captured_output>"
+python3 .claude/skills/yt-download/scripts/parse_progress.py "<captured_output>"
 ```
 
 Returns JSON with `status`, `percent`, `eta_seconds`, `speed_mbs`, `recommended_timeout_ms`.
@@ -47,8 +47,8 @@ Returns JSON with `status`, `percent`, `eta_seconds`, `speed_mbs`, `recommended_
 ### Step 3: Identify the output file
 
 The download output contains the final filepath. Look for patterns:
-- `[MoveFiles] Moving file "..." to "/Users/.../Artist - Title.m4a"`
-- `[ffmpeg] Destination: /Users/.../Artist - Title.m4a`
+- `[MoveFiles] Moving file "..." to "~/Music/Artist - Title.m4a"`
+- `[ffmpeg] Destination: ~/Music/Artist - Title.m4a`
 - Output template: `~/Music/<uploader> - <title>.m4a`
 
 If the filepath isn't clear from output, glob for the newest `.m4a` in `~/Music`:
@@ -101,7 +101,7 @@ yt-dlp names files as `<uploader> - <video_title>.m4a`. The uploader and title o
 After analyzing, set metadata with non-interactive flags:
 
 ```bash
-cd /Users/michaelnewman/dev/yt-download && poetry run meta "<filepath>" --title "Clean Title" --artist "Clean Artist"
+poetry run meta "<filepath>" --title "Clean Title" --artist "Clean Artist"
 ```
 
 Add `--album`, `--year`, `--genre` if values were inferred or are known.
@@ -109,7 +109,7 @@ Add `--album`, `--year`, `--genre` if values were inferred or are known.
 Verify with:
 
 ```bash
-cd /Users/michaelnewman/dev/yt-download && poetry run meta "<filepath>" --show
+poetry run meta "<filepath>" --show
 ```
 
 ### Present results to user
@@ -125,12 +125,12 @@ After setting metadata, show the user:
 
 **403 / SABR errors**: The download CLI has a built-in client fallback chain (web → android → ios). If all clients fail, suggest:
 ```bash
-cd /Users/michaelnewman/dev/yt-download && poetry run download --cookies-from-browser safari "<url>" -y --client-type android --force-ipv4
+poetry run download --cookies-from-browser safari "<url>" -y --client-type android --force-ipv4
 ```
 
 **yt-dlp out of date**: If errors mention unknown formats or extraction failures:
 ```bash
-cd /Users/michaelnewman/dev/yt-download && poetry add yt-dlp@latest
+poetry add yt-dlp@latest
 ```
 
 **ffmpeg missing**: If post-processing fails with ffmpeg errors:

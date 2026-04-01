@@ -1,79 +1,127 @@
 # YT-Downloader
 
-A simple YouTube audio downloader that creates high-quality M4A files with embedded metadata and album art, perfect for music apps like Spotify.
+A Claude Code-driven YouTube audio downloader built for live music sets, DJ mixes, and concert recordings. Downloads high-quality M4A files with smart metadata handling.
+
+## Why this exists
+
+Downloading live sets from YouTube and getting clean metadata is tedious. This tool pairs a CLI downloader with a [Claude Code skill](.claude/skills/yt-download/SKILL.md) that handles the whole workflow: download, clean up artist/title metadata, and apply live set naming conventions (venue + year, not artist name in the title).
 
 ## What it does
 
-- Downloads high-quality audio from YouTube videos
-- Embeds metadata (artist, title, album art) directly into the audio file
-- Saves files with clean filenames: `Artist - Title.m4a`
-- Automatically saves to your `~/Music` directory
-- Works with any YouTube URL
+- Downloads high-quality audio from YouTube as M4A with embedded album art
+- Handles YouTube's 403/SABR errors automatically (client fallback chain: web → android → ios)
+- Includes a Claude Code skill for AI-driven downloads with smart metadata cleanup
+- Live set title conventions: `Venue, City - Year` instead of raw YouTube titles
+- Interactive and non-interactive metadata editing
+
+## Requirements
+
+- Python 3.13+
+- [Poetry](https://python-poetry.org/docs/#installation)
+- ffmpeg (`brew install ffmpeg` on macOS)
 
 ## Installation
 
 ```bash
-# Install dependencies
+git clone https://github.com/Newms226/yt-download.git
+cd yt-download
 poetry install
-
-# Install ffmpeg for metadata embedding
 brew install ffmpeg
 ```
 
 ## Usage
 
+### With Claude Code (recommended)
+
+If you use [Claude Code](https://docs.anthropic.com/en/docs/claude-code), the included skill handles everything. Just paste a YouTube URL and Claude will download, clean up metadata, and apply live set naming conventions.
+
+The skill lives in `.claude/skills/yt-download/` and activates automatically when you paste a YouTube link.
+
+### CLI directly
+
 ```bash
-# Download any YouTube video as high-quality audio
-poetry run download <youtube_url>
+# Basic download (saves to ~/Music)
+poetry run download "<youtube_url>"
 
-# Example
-poetry run download https://www.youtube.com/watch?v=dQw4w9WgXcQ
+# With browser cookies (required — YouTube blocks unauthenticated requests)
+poetry run download --cookies-from-browser safari "<youtube_url>"
 
-# If you encounter 403 errors, use the android client (most reliable)
-poetry run download <youtube_url> --client-type android --force-ipv4
+# Skip metadata prompt
+poetry run download --cookies-from-browser safari "<youtube_url>" -y
+
+# Force a specific client type
+poetry run download "<youtube_url>" --client-type android --force-ipv4
 
 # Custom output directory
-poetry run download <youtube_url> -o /path/to/output
+poetry run download "<youtube_url>" -o /path/to/output
 ```
 
-That's it! Your music will be saved with full metadata and album art embedded, ready for any music player.
+### Metadata editing
 
-**Note**: If downloads fail with HTTP 403 errors, the tool automatically tries alternative client types (web → android → ios). For best results with problematic videos, use `--client-type android` directly.
+```bash
+# View current metadata
+poetry run meta "~/Music/Artist - Title.m4a" --show
+
+# Set fields directly
+poetry run meta "~/Music/Artist - Title.m4a" --title "Boiler Room, London - 2024" --artist "Fred again.."
+
+# Interactive editor
+poetry run meta "~/Music/Artist - Title.m4a"
+```
 
 ## Troubleshooting
 
-### HTTP 403 Forbidden Errors
+### HTTP 403 / "Sign in to confirm you're not a bot"
 
-YouTube occasionally blocks certain client profiles, especially when forcing SABR (Server-Assisted Bitrate Reduction) streaming. The tool automatically tries different client types, but here are manual solutions:
-
-**Recommended Solution (Most Reliable):**
-```bash
-# Use android client with IPv4 (avoids SABR streaming issues)
-poetry run download <youtube_url> --client-type android --force-ipv4
-```
-
-**Alternative Solutions:**
+YouTube requires authentication. Use browser cookies:
 
 ```bash
-# Try iOS client instead
-poetry run download <youtube_url> --client-type ios --force-ipv4
-
-# Use web client with IPv4 (may still hit SABR issues on some videos)
-poetry run download <youtube_url> --client-type web --force-ipv4
-
-# Import cookies from your browser (helps with restricted/age-gated/region-locked videos)
-poetry run download <youtube_url> --cookies-from-browser safari
-# Other examples: chrome, brave, edge, firefox
-
-# Provide a custom User-Agent
-poetry run download <youtube_url> --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+poetry run download --cookies-from-browser safari "<url>"
 ```
 
-**Automatic Retry:**
-The tool automatically tries different client types (web → android → ios) when encountering 403 errors or format availability issues. You can control the number of attempts with `--max-attempts` (default: 3).
+The tool auto-retries with different client types (web → android → ios) when it hits 403 or SABR (Server-Assisted Bitrate Reduction) errors. For stubborn videos, force the most reliable combo:
 
-### Other Issues
+```bash
+# Most reliable — android client with IPv4 (avoids SABR streaming issues)
+poetry run download --cookies-from-browser safari "<url>" --client-type android --force-ipv4
 
-- **"Requested format is not available"**: This usually indicates SABR streaming. Use `--client-type android` or `--client-type ios`.
-- **Slow downloads**: Large files (500MB+) can take several minutes. The download is working if you see progress.
-- **Cookie import permission errors**: Browser cookies require special permissions on macOS. Consider using `--client-type android` instead, which usually works without cookies.
+# Alternative — iOS client
+poetry run download --cookies-from-browser safari "<url>" --client-type ios --force-ipv4
+
+# Custom User-Agent (if all else fails)
+poetry run download "<url>" --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+```
+
+You can control retry count with `--max-attempts` (default: 3).
+
+### "Requested format is not available"
+
+This usually means YouTube is forcing SABR streaming for that video. Use `--client-type android` or `--client-type ios` to avoid it.
+
+### Slow downloads
+
+Large files (500MB+) can take several minutes at fluctuating speeds. The download is working if you see progress output.
+
+### Cookie import permission errors
+
+Browser cookies require special permissions on macOS. If cookie import fails, try `--client-type android --force-ipv4` instead — it usually works without cookies.
+
+### Downloads breaking after a yt-dlp update
+
+YouTube changes things frequently. Update yt-dlp first:
+
+```bash
+poetry add yt-dlp@latest
+```
+
+### ffmpeg errors
+
+ffmpeg must be installed separately:
+
+```bash
+brew install ffmpeg
+```
+
+## License
+
+[MIT](LICENSE)

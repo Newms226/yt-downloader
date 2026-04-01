@@ -2,6 +2,13 @@
 
 ## 2026-04-01
 - Updated yt-dlp from 2026.2.21 → 2026.3.17 to fix JS challenge solver (deno) failures
+- Prepared repo for public GitHub release
+- Added MIT LICENSE
+- Added CONTRIBUTING.md
+- Rewrote README for public audience (Claude-driven live music set downloader)
+- Cleaned personal paths from CLAUDE.md and Claude Code skill
+- Added .DS_Store to .gitignore
+- Bumped version to 1.0.0
 
 ## 2026-02-26
 - Updated yt-download skill to use `--cookies-from-browser safari` by default (YouTube now requires auth cookies)
