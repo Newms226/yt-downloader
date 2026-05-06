@@ -22,11 +22,15 @@ Downloading live sets from YouTube and getting clean metadata is tedious. This t
 
 ## Installation
 
+Fresh-Mac quickstart (system Python is usually 3.9, so install 3.13 first):
+
 ```bash
+brew install python@3.13 ffmpeg pipx
+pipx install poetry
 git clone https://github.com/Newms226/yt-download.git
 cd yt-download
+poetry env use python3.13
 poetry install
-brew install ffmpeg
 ```
 
 ## Usage
@@ -104,7 +108,19 @@ Large files (500MB+) can take several minutes at fluctuating speeds. The downloa
 
 ### Cookie import permission errors
 
-Browser cookies require special permissions on macOS. If cookie import fails, try `--client-type android --force-ipv4` instead — it usually works without cookies.
+YouTube blocks most unauthenticated requests now, so cookies are usually required. If `--cookies-from-browser safari` fails with `Operation not permitted`, try in this order:
+
+1. **Use Chrome or Firefox instead** — Safari's cookies live in a sandboxed container that requires Full Disk Access:
+   ```bash
+   poetry run download --cookies-from-browser chrome "<url>"
+   ```
+
+2. **Grant Full Disk Access to Safari cookies** — System Settings → Privacy & Security → Full Disk Access → enable for your terminal (Terminal.app, iTerm, Warp, etc.) and restart it. Then `--cookies-from-browser safari` will work.
+
+3. **Last resort: no cookies + android client** — works for some videos, but YouTube increasingly blocks this:
+   ```bash
+   poetry run download "<url>" --client-type android --force-ipv4
+   ```
 
 ### Downloads breaking after a yt-dlp update
 

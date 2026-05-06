@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-05-06
+- README: expanded Installation section with fresh-Mac quickstart (brew install python@3.13/ffmpeg/pipx, pipx install poetry, `poetry env use python3.13`)
+- README: rewrote "Cookie import permission errors" troubleshooting — recommend Chrome/Firefox cookies first (Safari cookies are sandboxed and need Full Disk Access), keep `--client-type android` as last resort
+
 ## 2026-04-01
 - Updated yt-dlp from 2026.2.21 → 2026.3.17 to fix JS challenge solver (deno) failures
 - Prepared repo for public GitHub release
