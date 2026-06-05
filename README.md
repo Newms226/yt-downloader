@@ -1,6 +1,6 @@
 # YT-Downloader
 
-A Claude Code-driven YouTube audio downloader built for live music sets, DJ mixes, and concert recordings. Downloads high-quality M4A files with smart metadata handling.
+A Claude Code-driven YouTube audio and video downloader built for live music sets, DJ mixes, and concert recordings. Downloads high-quality M4A audio or MP4 video files with smart metadata handling.
 
 ## Why this exists
 
@@ -9,6 +9,7 @@ Downloading live sets from YouTube and getting clean metadata is tedious. This t
 ## What it does
 
 - Downloads high-quality audio from YouTube as M4A with embedded album art
+- Downloads high-quality video as MP4 (best video + best audio merged) with embedded thumbnail
 - Handles YouTube's 403/SABR errors automatically (client fallback chain: web → android → ios)
 - Includes a Claude Code skill for AI-driven downloads with smart metadata cleanup
 - Live set title conventions: `Venue, City - Year` instead of raw YouTube titles
@@ -60,14 +61,45 @@ poetry run download "<youtube_url>" --client-type android --force-ipv4
 poetry run download "<youtube_url>" -o /path/to/output
 ```
 
+### Video downloads
+
+```bash
+# Basic video download (saves to ~/Movies, best video + best audio merged to MP4)
+poetry run download-video "<youtube_url>"
+
+# Cap resolution (e.g. 1080p) to keep file sizes down
+poetry run download-video "<youtube_url>" --max-height 1080
+
+# With browser cookies (required — YouTube blocks unauthenticated requests)
+poetry run download-video --cookies-from-browser safari "<youtube_url>"
+
+# Custom output directory
+poetry run download-video "<youtube_url>" -o /path/to/output
+```
+
+`download-video` shares all the same hardening flags as `download`
+(`--cookies-from-browser`, `--force-ipv4`, `--user-agent`, `--client-type`,
+`--max-attempts`, `-o`, `-y`).
+
+Downloads default to the best **H.264 (AVC) + AAC MP4** for universal playback
+(QuickTime, iOS, TVs). On YouTube, H.264 tops out at 1080p, so 1080p is the
+effective ceiling by default — use `--max-height` to cap lower. (Higher
+resolutions like 1440p/4K are only available as AV1/VP9, which aren't downloaded
+by default.)
+
 ### Metadata editing
+
+Works on both audio (`.m4a`) and video (`.mp4`, `.m4v`) files.
 
 ```bash
 # View current metadata
 poetry run meta "~/Music/Artist - Title.m4a" --show
 
-# Set fields directly
+# Set fields directly (also: --album, --year, --genre, --comment, --description)
 poetry run meta "~/Music/Artist - Title.m4a" --title "Boiler Room, London - 2024" --artist "Fred again.."
+
+# Works on video files too
+poetry run meta "~/Movies/Artist - Title.mp4" --show
 
 # Interactive editor
 poetry run meta "~/Music/Artist - Title.m4a"
@@ -100,7 +132,7 @@ You can control retry count with `--max-attempts` (default: 3).
 
 ### "Requested format is not available"
 
-This usually means YouTube is forcing SABR streaming for that video. Use `--client-type android` or `--client-type ios` to avoid it.
+This usually means YouTube is forcing SABR streaming for that video. Use `--client-type android` or `--client-type ios` to avoid it. Video downloads (`download-video`) hit this more often than audio because the desired video+audio combination may not exist for every client — the client fallback chain (web → android → ios) usually resolves it automatically.
 
 ### Slow downloads
 

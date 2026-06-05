@@ -14,9 +14,11 @@ mutagen = "^1.47.0"
 
 [tool.poetry.scripts]
 download = "yt_downloader.main:main"
+download-video = "yt_downloader.video:main"
 meta = "yt_downloader.meta:main"
 
 [tool.poetry.group.dev.dependencies]
+pytest = "^9.0.3"
 
 [build-system]
 requires = ["poetry-core"]

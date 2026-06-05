@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-06-04
+- Fixed video downloads being capped at 360p — video now leads with yt-dlp's default multi-client to expose the full 720p–4K format ladder (per-profile `default_client_chain`)
+- Video defaults to best H.264/AVC + AAC (≤1080p) for universal playback; use `--max-height` to cap lower
+- Added `download-video` command — downloads high-quality MP4 (best video + best audio merged via ffmpeg), with `--max-height` to cap resolution and a `~/Movies` default output directory; shares all the same hardening flags as `download`
+- Refactored download internals into a shared `core.py` engine with a `MediaProfile` abstraction, so audio and video are two profiles of one download/retry engine (`main.py` keeps a backward-compatible `download_audio()` shim)
+- `meta` now supports `.mp4`/`.m4v` files in addition to `.m4a`, and adds `comment` and `description` metadata fields (`--comment`, `--description`)
+- Added a pytest test suite (pytest as a dev dependency)
+
 ## 2026-05-06
 - README: expanded Installation section with fresh-Mac quickstart (brew install python@3.13/ffmpeg/pipx, pipx install poetry, `poetry env use python3.13`)
 - README: rewrote "Cookie import permission errors" troubleshooting — recommend Chrome/Firefox cookies first (Safari cookies are sandboxed and need Full Disk Access), keep `--client-type android` as last resort

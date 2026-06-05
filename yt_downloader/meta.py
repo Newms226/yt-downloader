@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Interactive metadata editor for M4A files.
+Interactive metadata editor for M4A/MP4 files (audio and video).
 """
 
 import sys
@@ -9,12 +9,16 @@ from pathlib import Path
 from mutagen.mp4 import MP4
 
 
+SUPPORTED_EXTENSIONS = {".m4a", ".mp4", ".m4v"}
+
 METADATA_FIELDS = {
-    "title": "©nam",
-    "artist": "©ART",
-    "album": "©alb",
-    "year": "©day",
-    "genre": "©gen",
+    "title":       "©nam",
+    "artist":      "©ART",
+    "album":       "©alb",
+    "year":        "©day",
+    "genre":       "©gen",
+    "comment":     "©cmt",   # source URL / venue notes
+    "description": "desc",   # set notes / tracklist
 }
 
 
@@ -90,22 +94,21 @@ def batch_edit(filepath: str, updates: dict[str, str]) -> None:
 
 def main():
     """CLI entry point for standalone metadata editing."""
-    parser = argparse.ArgumentParser(description="Edit metadata of M4A audio files")
-    parser.add_argument("file", help="Path to an M4A file")
+    parser = argparse.ArgumentParser(
+        description="Edit metadata of M4A/MP4 files (audio and video)"
+    )
+    parser.add_argument("file", help="Path to an M4A/MP4 file")
     parser.add_argument("--show", action="store_true", help="Print current metadata and exit")
-    parser.add_argument("--title", help="Set title")
-    parser.add_argument("--artist", help="Set artist")
-    parser.add_argument("--album", help="Set album")
-    parser.add_argument("--year", help="Set year")
-    parser.add_argument("--genre", help="Set genre")
+    for field in METADATA_FIELDS:
+        parser.add_argument(f"--{field}", help=f"Set {field}")
     args = parser.parse_args()
 
     filepath = Path(args.file).expanduser().resolve()
     if not filepath.exists():
         print(f"Error: File not found: {filepath}", file=sys.stderr)
         sys.exit(1)
-    if filepath.suffix.lower() != ".m4a":
-        print(f"Error: Not an M4A file: {filepath}", file=sys.stderr)
+    if filepath.suffix.lower() not in SUPPORTED_EXTENSIONS:
+        print(f"Error: Unsupported file type: {filepath.suffix} (supported: {', '.join(sorted(SUPPORTED_EXTENSIONS))})", file=sys.stderr)
         sys.exit(1)
 
     filepath_str = str(filepath)
